@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "0.1.0-rc.24",
+      "date": "2026-12-15",
+      "entries": [
+        {
+          "type": "fix",
+          "text": "Sprungmarken lassen Luft unter der Kopfleiste"
+        }
+      ]
+    },
+    {
       "version": "0.1.0-rc.23",
       "date": "2026-11-27",
       "entries": [
@@ -99,16 +109,6 @@
         {
           "type": "feat",
           "text": "Link-Editor mit React Aria im Shadow Root"
-        }
-      ]
-    },
-    {
-      "version": "0.1.0-rc.10",
-      "date": "2026-11-05",
-      "entries": [
-        {
-          "type": "feat",
-          "text": "Elemente der Seite als Linkziel waehlen"
         }
       ]
     }
