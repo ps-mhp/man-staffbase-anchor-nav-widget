@@ -19,6 +19,7 @@ import { AnchorNav, COMPACT_TOGGLE_LABEL, FALLBACK_NAV_LABEL } from "./anchor-na
 import * as headingScan from "./heading-scan";
 import { DOM_CHECK_DELAY_MS } from "./use-missing-targets";
 import { COMPACT_QUERY, REDUCED_MOTION_QUERY } from "./media-query";
+import { JUMP_GAP_PX } from "./scroll-target";
 
 /** Verweise auf Überschriften, die zugleich als H2 im Dokument stehen. */
 function page(...texte: string[]): { links: AnchorLink[]; elements: HTMLElement[] } {
@@ -169,7 +170,7 @@ describe("AnchorNav", () => {
 
     expect(klick).toBe(false); // preventDefault wurde gerufen
     expect(find).toHaveBeenCalledTimes(1);
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 100, behavior: "smooth" });
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 100 - JUMP_GAP_PX, behavior: "smooth" });
     expect(zwei).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("link", { name: "Eins" })).not.toHaveAttribute("aria-current");
   });
@@ -183,7 +184,7 @@ describe("AnchorNav", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "Ausstattung" }));
 
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 300, behavior: "smooth" });
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 300 - JUMP_GAP_PX, behavior: "smooth" });
     expect(window.location.hash).toBe("#ausstattung");
   });
 
@@ -220,8 +221,8 @@ describe("AnchorNav", () => {
     render(<AnchorNav links={links} heading={null} self={null} />);
     fireEvent.click(screen.getByRole("link", { name: "Eins" }));
 
-    // 100 (Oberkante) + 500 (schon gerollt) - 64 (feste Leiste) = 536.
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 536, behavior: "smooth" });
+    // 100 (Oberkante) + 500 (schon gerollt) - 64 (feste Leiste) = 536, dazu die Luft.
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 536 - JUMP_GAP_PX, behavior: "smooth" });
   });
 
   /**
@@ -259,7 +260,7 @@ describe("AnchorNav", () => {
 
     expect(scrollToSpy).not.toHaveBeenCalled();
     // (300 - 50) relativ zum Container + 20 (schon gerollt) = 270.
-    expect(containerScrollTo).toHaveBeenCalledWith({ top: 270, behavior: "smooth" });
+    expect(containerScrollTo).toHaveBeenCalledWith({ top: 270 - JUMP_GAP_PX, behavior: "smooth" });
   });
 
   it("rollt den eigenen Container hart, wenn weniger Bewegung gewünscht ist", () => {
@@ -269,7 +270,7 @@ describe("AnchorNav", () => {
     render(<AnchorNav links={links} heading={null} self={null} />);
     fireEvent.click(screen.getByRole("link", { name: "Eins" }));
 
-    expect(containerScrollTo).toHaveBeenCalledWith({ top: 270, behavior: "auto" });
+    expect(containerScrollTo).toHaveBeenCalledWith({ top: 270 - JUMP_GAP_PX, behavior: "auto" });
   });
 
   it("zieht im Container nur die wirkliche Überlappung der Chrome ab", () => {
@@ -282,7 +283,7 @@ describe("AnchorNav", () => {
     fireEvent.click(screen.getByRole("link", { name: "Eins" }));
 
     // (300 - 40) + 20 - 24 = 256.
-    expect(containerScrollTo).toHaveBeenCalledWith({ top: 256, behavior: "smooth" });
+    expect(containerScrollTo).toHaveBeenCalledWith({ top: 256 - JUMP_GAP_PX, behavior: "smooth" });
   });
 
   it("setzt den Hash der Seite, ohne die Chronik zu füllen", () => {
@@ -437,7 +438,7 @@ describe("AnchorNav", () => {
 
     render(<AnchorNav links={links} heading={null} self={null} />);
 
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 300, behavior: "auto" });
+    expect(scrollToSpy).toHaveBeenCalledWith({ top: 300 - JUMP_GAP_PX, behavior: "auto" });
     expect(screen.getByRole("link", { name: "Zwei" })).toHaveAttribute("aria-current", "true");
   });
 

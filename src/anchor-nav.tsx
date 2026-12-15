@@ -30,7 +30,7 @@ import {
 } from "./media-query";
 import { measureChromeHeight } from "@shared/staffbase-chrome";
 import { findScrollParent } from "./scroll-ancestor";
-import { containerChromeOverlap, jumpTarget } from "./scroll-target";
+import { containerChromeOverlap, JUMP_GAP_PX, jumpTarget } from "./scroll-target";
 import { AnchorRail, RailEntry, useHasScrolled, useInViewport, useRailClaim } from "./anchor-rail";
 import { useMissingTargets } from "./use-missing-targets";
 import { useScrollSpy } from "./use-scroll-spy";
@@ -277,7 +277,7 @@ export function AnchorNav({
         const top = jumpTarget(
           element.getBoundingClientRect().top,
           window.scrollY,
-          chromeHeight,
+          chromeHeight + JUMP_GAP_PX,
         );
         window.scrollTo({ top, behavior });
         return;
@@ -294,7 +294,7 @@ export function AnchorNav({
       // Container (der Normalfall im Content Designer) unterhalb davon,
       // verdeckt die Chrome ihn gar nicht.
       const overlap = containerChromeOverlap(chromeHeight, containerTop);
-      const top = jumpTarget(relativeTop, scrollParent.scrollTop, overlap);
+      const top = jumpTarget(relativeTop, scrollParent.scrollTop, overlap + JUMP_GAP_PX);
       if (typeof scrollParent.scrollTo === "function") {
         scrollParent.scrollTo({ top, behavior });
       } else {

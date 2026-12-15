@@ -23,6 +23,16 @@
  * Schwester-Widgets, die dieselbe feste Kopf- und Menüleiste ausblenden bzw.
  * freihalten müssen (siehe dort für die Begründung der Zusammenführung).
  */
+/**
+ * Luft zwischen der Unterkante der festen Chrome und der angesprungenen
+ * Überschrift. Ohne sie landet die Überschrift bündig an der Kante und
+ * verschwindet teilweise darunter, sobald eine Leiste etwas höher ausfällt,
+ * als `measureChromeHeight` misst (Schatten, nachrückende Brotkrumen,
+ * Außenabstand der Überschrift) — und bündig an der Kante liest sie sich
+ * ohnehin wie angeschnitten.
+ */
+export const JUMP_GAP_PX = 40;
+
 export function jumpTarget(rectTop: number, scrollY: number, chromeHeight: number): number {
   return rectTop + scrollY - chromeHeight;
 }
