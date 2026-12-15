@@ -20,6 +20,7 @@ import * as headingScan from "./heading-scan";
 import { DOM_CHECK_DELAY_MS } from "./use-missing-targets";
 import { COMPACT_QUERY, REDUCED_MOTION_QUERY } from "./media-query";
 import { JUMP_GAP_PX } from "./scroll-target";
+import { registerStickyBar } from "@shared/sticky-bars";
 
 /** Verweise auf Überschriften, die zugleich als H2 im Dokument stehen. */
 function page(...texte: string[]): { links: AnchorLink[]; elements: HTMLElement[] } {
@@ -223,6 +224,29 @@ describe("AnchorNav", () => {
 
     // 100 (Oberkante) + 500 (schon gerollt) - 64 (feste Leiste) = 536, dazu die Luft.
     expect(scrollToSpy).toHaveBeenCalledWith({ top: 536 - JUMP_GAP_PX, behavior: "smooth" });
+  });
+
+  it("rollt auch unter eine angeklebte Navigationsleiste, die über dem Ziel steht", () => {
+    const { links, elements } = page("Eins");
+    elements[0].getBoundingClientRect = () => ({ top: 1000 }) as DOMRect;
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 500 });
+    fixedHeader();
+    // Platzhalter der Navigation im Fluss oberhalb der Überschrift: nach dem
+    // Sprung klebt die Leiste unter der Kopfzeile.
+    const slot = document.createElement("div");
+    slot.getBoundingClientRect = () => ({ top: 200, height: 46, width: 800, bottom: 246 }) as DOMRect;
+    document.body.appendChild(slot);
+    const unregister = registerStickyBar(slot);
+
+    try {
+      render(<AnchorNav links={links} heading={null} self={null} />);
+      fireEvent.click(screen.getByRole("link", { name: "Eins" }));
+
+      // 1000 + 500 - 64 (Kopfzeile) - 46 (Navigationsleiste) - Luft.
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 1390 - JUMP_GAP_PX, behavior: "smooth" });
+    } finally {
+      unregister();
+    }
   });
 
   /**

@@ -29,6 +29,7 @@ import {
   useMediaQuery,
 } from "./media-query";
 import { measureChromeHeight } from "@shared/staffbase-chrome";
+import { stickyBarsHeightAbove } from "@shared/sticky-bars";
 import { findScrollParent } from "./scroll-ancestor";
 import { containerChromeOverlap, JUMP_GAP_PX, jumpTarget } from "./scroll-target";
 import { AnchorRail, RailEntry, useHasScrolled, useInViewport, useRailClaim } from "./anchor-rail";
@@ -261,7 +262,11 @@ export function AnchorNav({
   const scrollTo = useCallback(
     (element: HTMLElement, smooth: boolean): void => {
       const behavior = smooth ? "smooth" : "auto";
-      const chromeHeight = measureChromeHeight();
+      // Feste Kopfzeile plus Leisten, die nach dem Sprung darunter kleben
+      // (Navigation-Widget mit „Sticky“): vor dem Sprung stehen sie oft noch
+      // im Fluss, danach über der Überschrift.
+      const chromeHeight =
+        measureChromeHeight() + stickyBarsHeightAbove(element.getBoundingClientRect().top);
       // Der rollfähige Vorfahre entscheidet, wer rollt: im Content Designer
       // rollt die Leinwand in einem eigenen Container statt am Dokument, und
       // `window.scrollTo` bewegt ausschließlich
